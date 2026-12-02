@@ -862,7 +862,7 @@ XXL-JOB是一个分布式任务调度平台，其核心设计目标是开发迅�
 ### 1.6 环境
 - Maven：3+
 - Jdk：17+ (说明：版本3.x及以上要求Jdk17+；版本2.x及以下支持Jdk1.8)
-- Mysql：8.0+
+- MySQL 8.0+ 或 PostgreSQL 16+
 
 
 ## 二、快速入门
@@ -873,12 +873,17 @@ XXL-JOB是一个分布式任务调度平台，其核心设计目标是开发迅�
 "调度数据库初始化SQL脚本" 位置为:
 
 ```
-/xxl-job/doc/db/tables_xxl_job.sql
+/xxl-job/doc/db/pgsql_tables_xxl_job.sql
+/xxl-job/doc/db/pgsql_tables_xxl_job.sql
 ```
 
-调度中心支持集群部署，集群情况下各节点务必连接同一个mysql实例;
+调度中心支持集群部署，集群情况下各节点务必连接同一个db实例;
 
-如果mysql做主从,调度中心集群节点务必强制走主库;
+MySQL 请执行 `doc/db/pgsql_tables_xxl_job.sql`。PostgreSQL 请先创建目标数据库（例如 `xxl_job`），再连接该库执行 `doc/db/pgsql_tables_xxl_job.sql`。
+
+调度中心默认使用 MySQL。切换到 PostgreSQL 时，将 `spring.datasource.url` 设置为 `jdbc:postgresql://127.0.0.1:5432/xxl_job`，并配置对应的用户名和密码。应用会自动选择 JDBC 驱动和 SQL 方言，无需启用额外的 Spring Profile。若旧配置显式指定了 `spring.datasource.driver-class-name`，请删除该项。
+
+如果数据库采用主从部署，调度中心集群节点务必连接可写主库。
 
 ### 2.2 编译源码
 解压源码,按照maven格式将源码导入IDE, 使用maven进行编译即可，源码结构如下：
@@ -912,7 +917,6 @@ xxl-job-executor-samples：执行器Sample示例（选择合适的版本执行�
 spring.datasource.url=jdbc:mysql://127.0.0.1:3306/xxl_job?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&serverTimezone=Asia/Shanghai
 spring.datasource.username=root
 spring.datasource.password=root_pwd
-spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
 
 ### 报警邮箱
 spring.mail.host=smtp.qq.com
