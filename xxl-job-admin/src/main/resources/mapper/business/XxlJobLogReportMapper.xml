@@ -46,13 +46,13 @@
         WHERE `trigger_day` = #{triggerDay}
     </update>-->
 
-	<insert id="saveOrUpdate" parameterType="com.xxl.job.admin.business.model.XxlJobLogReport" useGeneratedKeys="true" keyProperty="id" >
+	<insert id="saveOrUpdate" parameterType="com.xxl.job.admin.business.model.XxlJobLogReport" useGeneratedKeys="true" keyProperty="id" keyColumn="id" >
 		INSERT INTO xxl_job_log_report (
-			`trigger_day`,
-			`running_count`,
-			`suc_count`,
-			`fail_count`,
-			`update_time`
+			trigger_day,
+			running_count,
+			suc_count,
+			fail_count,
+			update_time
 		) VALUES (
 			 #{triggerDay},
 			 #{runningCount},
@@ -60,11 +60,18 @@
 			 #{failCount},
 			 #{updateTime}
 		 )
-		ON DUPLICATE KEY UPDATE
-			`running_count` = #{runningCount},
-			`suc_count` = #{sucCount},
-			`fail_count` = #{failCount},
-			`update_time` = #{updateTime}
+		<choose>
+			<when test="_databaseId == 'pgsql'">
+				ON CONFLICT (trigger_day) DO UPDATE SET
+			</when>
+			<otherwise>
+				ON DUPLICATE KEY UPDATE
+			</otherwise>
+		</choose>
+			running_count = #{runningCount},
+			suc_count = #{sucCount},
+			fail_count = #{failCount},
+			update_time = #{updateTime}
 	</insert>
 
 	<select id="queryLogReport" resultMap="XxlJobLogReport">

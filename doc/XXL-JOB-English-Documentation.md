@@ -818,22 +818,29 @@ Source repository address | Release Download
 
 ### 1.5 Environment
 - JDK：1.8+
-- Mysql：5.7+
+- Mysql：5.7+ or PostgreSql: 16+
 - Maven：3+
 
 
 ## 2. Quick Start
 
 ### 2.1 Init database
-Please download project source code，get db scripts and execute, it will generate 16 tables if succeed.
+Download and extract the project source code, then run the scheduling database initialization script.
 
-The relative path of db scripts is as follows:
+The scheduling database initialization scripts are located at
 
-    /xxl-job/doc/db/tables_xxl_job.sql
+```
+/xxl-job/doc/db/mysql_tables_xxl_job.sql
+/xxl-job/doc/db/pgsql_tables_xxl_job.sql
+```
 
-The xxl-job-admin can be deployed as a cluster,all nodes of the cluster must connect to the same mysql instance.
+The admin server supports clustered deployment. All nodes in the cluster must connect to the same database instance.
 
-If mysql instances is deployed in master-slave mode,all nodes of the cluster must connect to master instace.
+For MySQL, run `doc/db/mysql_tables_xxl_job.sql`. For PostgreSQL, first create the target database (for example, `xxl_job`), then connect to it and run `doc/db/pgsql_tables_xxl_job.sql`.
+
+The admin server uses MySQL by default. To switch to PostgreSQL, set `spring.datasource.url` to `jdbc:postgresql://127.0.0.1:5432/xxl_job` and configure the corresponding username and password. The application selects the JDBC driver and SQL dialect automatically without requiring an additional Spring profile. Remove `spring.datasource.driver-class-name` if your existing configuration sets it explicitly.
+
+In a primary-replica deployment, all admin nodes in the cluster must connect to the writable primary database.
 
 ### 2.2 Compile
 Source code is organized by maven,unzip it and structure is as follows:
@@ -863,7 +870,6 @@ The concrete contet describe as follows:
 spring.datasource.url=jdbc:mysql://127.0.0.1:3306/xxl_job?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&serverTimezone=Asia/Shanghai
 spring.datasource.username=root
 spring.datasource.password=root_pwd
-spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
 
 ### Alarm mailbox
 spring.mail.host=smtp.qq.com
