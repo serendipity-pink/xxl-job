@@ -75,7 +75,10 @@
 			</if>
 		</trim>
 		ORDER BY t.id DESC
-		LIMIT #{pagesize} OFFSET #{offset}
+		<choose>
+			<when test="_databaseId == 'sqlserver'">OFFSET #{offset} ROWS FETCH NEXT #{pagesize} ROWS ONLY</when>
+			<otherwise>LIMIT #{pagesize} OFFSET #{offset}</otherwise>
+		</choose>
 	</select>
 	
 	<select id="pageListCount" resultType="int">
@@ -213,13 +216,19 @@
 					</if>
 				</trim>
 				ORDER BY t.trigger_time desc
-				LIMIT #{clearBeforeNum}
+				<choose>
+					<when test="_databaseId == 'sqlserver'">OFFSET 0 ROWS FETCH NEXT #{clearBeforeNum} ROWS ONLY</when>
+					<otherwise>LIMIT #{clearBeforeNum}</otherwise>
+				</choose>
 				) t1
 				)
 			</if>
 		</trim>
 		order by id asc
-		LIMIT #{pagesize}
+		<choose>
+			<when test="_databaseId == 'sqlserver'">OFFSET 0 ROWS FETCH NEXT #{pagesize} ROWS ONLY</when>
+			<otherwise>LIMIT #{pagesize}</otherwise>
+		</choose>
 	</select>
 
 	<delete id="clearLog" >
@@ -236,7 +245,10 @@
 			AND handle_code != 200
 			AND (handle_code != 0 OR trigger_code NOT IN (0, 200))
 		ORDER BY id ASC
-		LIMIT #{pagesize}
+		<choose>
+			<when test="_databaseId == 'sqlserver'">OFFSET 0 ROWS FETCH NEXT #{pagesize} ROWS ONLY</when>
+			<otherwise>LIMIT #{pagesize}</otherwise>
+		</choose>
 	</select>
 
 	<update id="updateAlarmStatus" >

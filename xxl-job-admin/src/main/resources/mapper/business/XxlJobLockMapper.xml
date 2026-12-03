@@ -3,6 +3,11 @@
 	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.xxl.job.admin.business.mapper.XxlJobLockMapper">
 
+	<select id="scheduleLock" resultType="java.lang.String" databaseId="sqlserver">
+		SELECT * FROM xxl_job_lock WITH (UPDLOCK, HOLDLOCK)
+		WHERE lock_name = 'schedule_lock'
+	</select>
+
 	<select id="scheduleLock" resultType="java.lang.String" >
 		SELECT * FROM xxl_job_lock
 		WHERE lock_name = 'schedule_lock'

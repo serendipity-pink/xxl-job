@@ -33,7 +33,10 @@
 			</if>
 		</trim>
 		ORDER BY username ASC
-		LIMIT #{pagesize} OFFSET #{offset}
+		<choose>
+			<when test="_databaseId == 'sqlserver'">OFFSET #{offset} ROWS FETCH NEXT #{pagesize} ROWS ONLY</when>
+			<otherwise>LIMIT #{pagesize} OFFSET #{offset}</otherwise>
+		</choose>
 	</select>
 
 	<select id="pageListCount" parameterType="java.util.HashMap" resultType="int">

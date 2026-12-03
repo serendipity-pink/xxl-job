@@ -38,7 +38,7 @@
 
 	<insert id="save" parameterType="com.xxl.job.admin.business.model.XxlJobGroup" useGeneratedKeys="true" keyProperty="id" keyColumn="id" >
 		INSERT INTO xxl_job_group ( app_name, name, address_type, address_list, access_token, update_time)
-		values ( #{appname}, #{name}, #{addressType}, #{addressList}, #{accessToken}, #{updateTime} );
+		values ( #{appname}, #{name}, #{addressType}, #{addressList}, #{accessToken}, #{updateTime,jdbcType=TIMESTAMP} );
 	</insert>
 
 	<update id="update" parameterType="com.xxl.job.admin.business.model.XxlJobGroup" >
@@ -47,7 +47,7 @@
 			address_type = #{addressType},
 			address_list = #{addressList},
 			access_token = #{accessToken},
-			update_time = #{updateTime}
+			update_time = #{updateTime,jdbcType=TIMESTAMP}
 		WHERE id = #{id}
 	</update>
 
@@ -80,7 +80,10 @@
 			</if>
 		</trim>
 		ORDER BY t.app_name, t.name, t.id ASC
-		LIMIT #{pagesize} OFFSET #{offset}
+		<choose>
+			<when test="_databaseId == 'sqlserver'">OFFSET #{offset} ROWS FETCH NEXT #{pagesize} ROWS ONLY</when>
+			<otherwise>LIMIT #{pagesize} OFFSET #{offset}</otherwise>
+		</choose>
 	</select>
 
 	<select id="pageListCount" parameterType="java.util.HashMap" resultType="int">

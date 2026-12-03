@@ -15,6 +15,7 @@ public class DatabaseConfig {
         Properties products = new Properties();
         products.setProperty("PostgreSQL", "pgsql");
         products.setProperty("MySQL", "mysql");
+        products.setProperty("Microsoft SQL Server", "sqlserver");
 
         VendorDatabaseIdProvider provider = new VendorDatabaseIdProvider();
         provider.setProperties(products);
