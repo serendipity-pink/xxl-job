@@ -38,7 +38,7 @@
 			#{glueRemark},
 			#{addTime},
 			#{updateTime}
-		);
+		)
 		<!--<selectKey resultType="java.lang.Integer" order="AFTER" keyProperty="id">
 			SELECT LAST_INSERT_ID() 
 		</selectKey>-->
@@ -46,7 +46,7 @@
 	
 	<select id="findByJobId" parameterType="java.lang.Integer" resultMap="XxlJobLogGlue">
 		SELECT <include refid="Base_Column_List" />
-		FROM xxl_job_logglue AS t
+		FROM xxl_job_logglue t
 		WHERE t.job_id = #{jobId}
 		ORDER BY id DESC
 	</select>
@@ -59,7 +59,7 @@
 				WHERE job_id = #{jobId}
 				ORDER BY update_time desc
 				<choose>
-					<when test="_databaseId == 'sqlserver'">OFFSET 0 ROWS FETCH NEXT #{limit} ROWS ONLY</when>
+					<when test="_databaseId == 'sqlserver' or _databaseId == 'oracle'">OFFSET 0 ROWS FETCH NEXT #{limit} ROWS ONLY</when>
 					<otherwise>LIMIT #{limit}</otherwise>
 				</choose>
 			) t1

@@ -38,4 +38,6 @@ public class Const {
      */
     public static final long ELEGANT_SHUTDOWN_WAITING_SECONDS = 5;
 
+    public static final int DB_BATCH_SIZE = 1000;
+
 }

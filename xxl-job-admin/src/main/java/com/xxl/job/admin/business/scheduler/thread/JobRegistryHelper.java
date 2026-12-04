@@ -6,6 +6,7 @@ import com.xxl.job.admin.business.scheduler.config.XxlJobAdminBootstrap;
 import com.xxl.job.core.constant.Const;
 import com.xxl.job.core.constant.RegistTypeEnum;
 import com.xxl.job.core.openapi.admin.dto.RegistryRequest;
+import com.xxl.job.core.util.CollUtil;
 import com.xxl.tool.concurrent.CyclicThread;
 import com.xxl.tool.core.CollectionTool;
 import com.xxl.tool.core.StringTool;
@@ -77,10 +78,8 @@ public class JobRegistryHelper {
 				if (groupList!=null && !groupList.isEmpty()) {
 
 					// a、remove dead address (admin/executor)
-					List<Integer> ids = XxlJobAdminBootstrap.getInstance().getXxlJobRegistryMapper().findDead(Const.DEAD_TIMEOUT, new Date());
-					if (ids!=null && !ids.isEmpty()) {
-						XxlJobAdminBootstrap.getInstance().getXxlJobRegistryMapper().removeDead(ids);
-					}
+					List<Long> ids = XxlJobAdminBootstrap.getInstance().getXxlJobRegistryMapper().findDead(Const.DEAD_TIMEOUT, new Date());
+					CollUtil.partition(ids, Const.DB_BATCH_SIZE).forEach(subIds-> XxlJobAdminBootstrap.getInstance().getXxlJobRegistryMapper().removeDead(subIds));
 
 					// b、fresh online address (appname ： List<address>)
 					HashMap<String, List<String>> appnameAddressMap = new HashMap<>();

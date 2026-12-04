@@ -832,16 +832,19 @@ The scheduling database initialization scripts are located at
 ```
 /xxl-job/doc/db/mysql_tables_xxl_job.sql
 /xxl-job/doc/db/pgsql_tables_xxl_job.sql
+/xxl-job/doc/db/oracle_tables_xxl_job.sql
 /xxl-job/doc/db/sqlserver_tables_xxl_job.sql
 ```
 
 The admin server supports clustered deployment. All nodes in the cluster must connect to the same database instance.
 
-For MySQL, run `doc/db/mysql_tables_xxl_job.sql`. For PostgreSQL or SQL Server, first create the target database (for example, `xxl_job`), then connect to it and run `doc/db/pgsql_tables_xxl_job.sql` or `doc/db/sqlserver_tables_xxl_job.sql`, respectively.
+For MySQL, run `doc/db/mysql_tables_xxl_job.sql`. For PostgreSQL, SQL Server, or Oracle, first create the target database or user, then connect to it and run the corresponding initialization script.
 
 The admin server uses MySQL by default. To switch to PostgreSQL, set `spring.datasource.url` to `jdbc:postgresql://127.0.0.1:5432/xxl_job` and configure the corresponding username and password. The application selects the JDBC driver and SQL dialect automatically without requiring an additional Spring profile. Remove `spring.datasource.driver-class-name` if your existing configuration sets it explicitly.
 
 To switch to SQL Server, set `spring.datasource.url` to `jdbc:sqlserver://127.0.0.1:1433;databaseName=xxl_job;encrypt=true;trustServerCertificate=true` and configure the corresponding username and password.
+
+To switch to Oracle, set `spring.datasource.url` to `jdbc:oracle:thin:@//127.0.0.1:1521/ORCLPDB1` and configure the corresponding username and password.
 
 In a primary-replica deployment, all admin nodes in the cluster must connect to the writable primary database.
 

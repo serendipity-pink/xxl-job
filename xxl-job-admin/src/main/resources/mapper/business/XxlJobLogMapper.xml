@@ -46,7 +46,7 @@
 	
 	<select id="pageList" resultMap="XxlJobLog">
 		SELECT <include refid="Base_Column_List" />
-		FROM xxl_job_log AS t
+		FROM xxl_job_log t
 		<trim prefix="WHERE" prefixOverrides="AND | OR" >
 			<if test="jobGroup gt 0">
 				AND t.job_group = #{jobGroup}
@@ -76,14 +76,14 @@
 		</trim>
 		ORDER BY t.id DESC
 		<choose>
-			<when test="_databaseId == 'sqlserver'">OFFSET #{offset} ROWS FETCH NEXT #{pagesize} ROWS ONLY</when>
+			<when test="_databaseId == 'sqlserver' or _databaseId == 'oracle'">OFFSET #{offset} ROWS FETCH NEXT #{pagesize} ROWS ONLY</when>
 			<otherwise>LIMIT #{pagesize} OFFSET #{offset}</otherwise>
 		</choose>
 	</select>
 	
 	<select id="pageListCount" resultType="int">
 		SELECT count(1)
-		FROM xxl_job_log AS t
+		FROM xxl_job_log t
 		<trim prefix="WHERE" prefixOverrides="AND | OR" >
 			<if test="jobGroup gt 0">
 				AND t.job_group = #{jobGroup}
@@ -115,7 +115,7 @@
 	
 	<select id="load" parameterType="java.lang.Long" resultMap="XxlJobLog">
 		SELECT <include refid="Base_Column_List" />
-		FROM xxl_job_log AS t
+		FROM xxl_job_log t
 		WHERE t.id = #{id}
 	</select>
 
@@ -133,7 +133,7 @@
 			#{triggerTime},
 			#{triggerCode},
 			#{handleCode}
-		);
+		)
 		<!--<selectKey resultType="java.lang.Integer" order="AFTER" keyProperty="id">
 			SELECT LAST_INSERT_ID() 
 		</selectKey>-->
@@ -182,6 +182,15 @@
 		ORDER BY triggerDay
     </select>-->
 
+	<select id="findLogReport" resultType="java.util.Map" databaseId="oracle">
+		SELECT
+			COUNT(handle_code) AS "triggerDayCount",
+			COALESCE(SUM(CASE WHEN (trigger_code in (0, 200) and handle_code = 0) then 1 else 0 end),0) AS "triggerDayCountRunning",
+			COALESCE(SUM(CASE WHEN handle_code = 200 then 1 else 0 end),0) AS "triggerDayCountSuc"
+		FROM xxl_job_log
+		WHERE trigger_time BETWEEN #{from} and #{to}
+	</select>
+
 	<select id="findLogReport" resultType="java.util.Map">
 		SELECT
 			COUNT(handle_code) AS "triggerDayCount",
@@ -206,7 +215,7 @@
 			<if test="clearBeforeNum gt 0">
 				AND id NOT in(
 				SELECT id FROM(
-				SELECT id FROM xxl_job_log AS t
+				SELECT id FROM xxl_job_log t
 				<trim prefix="WHERE" prefixOverrides="AND | OR" >
 					<if test="jobGroup gt 0">
 						AND t.job_group = #{jobGroup}
@@ -217,7 +226,7 @@
 				</trim>
 				ORDER BY t.trigger_time desc
 				<choose>
-					<when test="_databaseId == 'sqlserver'">OFFSET 0 ROWS FETCH NEXT #{clearBeforeNum} ROWS ONLY</when>
+					<when test="_databaseId == 'sqlserver' or _databaseId == 'oracle'">OFFSET 0 ROWS FETCH NEXT #{clearBeforeNum} ROWS ONLY</when>
 					<otherwise>LIMIT #{clearBeforeNum}</otherwise>
 				</choose>
 				) t1
@@ -226,7 +235,7 @@
 		</trim>
 		order by id asc
 		<choose>
-			<when test="_databaseId == 'sqlserver'">OFFSET 0 ROWS FETCH NEXT #{pagesize} ROWS ONLY</when>
+			<when test="_databaseId == 'sqlserver' or _databaseId == 'oracle'">OFFSET 0 ROWS FETCH NEXT #{pagesize} ROWS ONLY</when>
 			<otherwise>LIMIT #{pagesize}</otherwise>
 		</choose>
 	</select>
@@ -246,7 +255,7 @@
 			AND (handle_code != 0 OR trigger_code NOT IN (0, 200))
 		ORDER BY id ASC
 		<choose>
-			<when test="_databaseId == 'sqlserver'">OFFSET 0 ROWS FETCH NEXT #{pagesize} ROWS ONLY</when>
+			<when test="_databaseId == 'sqlserver' or _databaseId == 'oracle'">OFFSET 0 ROWS FETCH NEXT #{pagesize} ROWS ONLY</when>
 			<otherwise>LIMIT #{pagesize}</otherwise>
 		</choose>
 	</select>
@@ -268,7 +277,7 @@
 			t.trigger_code = 200
 				AND t.handle_code = 0
 				AND t.trigger_time <![CDATA[ <= ]]> #{losedTime}
-				AND t2.id IS NULL;
+				AND t2.id IS NULL
 	</select>
 	<!--
 	SELECT t.id

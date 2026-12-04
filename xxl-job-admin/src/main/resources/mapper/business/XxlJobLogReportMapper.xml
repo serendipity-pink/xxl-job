@@ -57,6 +57,17 @@
 				VALUES (source.trigger_day, source.running_count, source.suc_count, source.fail_count, source.update_time);
 	</insert>
 
+	<insert id="saveOrUpdate" databaseId="oracle">
+		MERGE INTO xxl_job_log_report target
+		USING (SELECT #{triggerDay,jdbcType=TIMESTAMP} trigger_day, #{runningCount} running_count,
+			#{sucCount} suc_count, #{failCount} fail_count, #{updateTime,jdbcType=TIMESTAMP} update_time FROM dual) source
+			ON (target.trigger_day = source.trigger_day)
+			WHEN MATCHED THEN UPDATE SET running_count = source.running_count, suc_count = source.suc_count,
+				fail_count = source.fail_count, update_time = source.update_time
+			WHEN NOT MATCHED THEN INSERT (trigger_day, running_count, suc_count, fail_count, update_time)
+				VALUES (source.trigger_day, source.running_count, source.suc_count, source.fail_count, source.update_time)
+	</insert>
+
 	<insert id="saveOrUpdate" parameterType="com.xxl.job.admin.business.model.XxlJobLogReport" useGeneratedKeys="true" keyProperty="id" keyColumn="id" >
 		INSERT INTO xxl_job_log_report (
 			trigger_day,
@@ -87,17 +98,18 @@
 
 	<select id="queryLogReport" resultMap="XxlJobLogReport">
 		SELECT <include refid="Base_Column_List" />
-		FROM xxl_job_log_report AS t
+		FROM xxl_job_log_report t
 		WHERE t.trigger_day between #{triggerDayFrom} and #{triggerDayTo}
 		ORDER BY t.trigger_day ASC
 	</select>
+
 
 	<select id="queryLogReportTotal" resultMap="XxlJobLogReport">
 		SELECT
 			SUM(running_count) running_count,
 			SUM(suc_count) suc_count,
 			SUM(fail_count) fail_count
-		FROM xxl_job_log_report AS t
+		FROM xxl_job_log_report t
 	</select>
 
 </mapper>

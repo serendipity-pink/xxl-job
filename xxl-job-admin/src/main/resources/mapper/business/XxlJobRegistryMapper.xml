@@ -19,18 +19,19 @@
 		t.update_time
 	</sql>
 
-	<select id="findDead" parameterType="java.util.HashMap" resultType="java.lang.Integer" >
+	<select id="findDead" parameterType="java.util.HashMap" resultType="java.lang.Long" >
 		SELECT t.id
-		FROM xxl_job_registry AS t
+		FROM xxl_job_registry t
 		WHERE t.update_time <![CDATA[ < ]]>
 		<choose>
 			<when test="_databaseId == 'pgsql'">CAST(#{nowTime} AS timestamp) - CAST(#{timeout} AS integer) * INTERVAL '1 second'</when>
 			<when test="_databaseId == 'sqlserver'">DATEADD(second, -#{timeout}, CAST(#{nowTime} AS datetime2))</when>
+			<when test="_databaseId == 'oracle'">CAST(#{nowTime} AS TIMESTAMP) - NUMTODSINTERVAL(#{timeout}, 'SECOND')</when>
 			<otherwise>DATE_ADD(#{nowTime}, INTERVAL -#{timeout} SECOND)</otherwise>
 		</choose>
 	</select>
 	
-	<delete id="removeDead" parameterType="java.lang.Integer" >
+	<delete id="removeDead" parameterType="java.lang.Long" >
 		DELETE FROM xxl_job_registry
 		WHERE id in
 		<foreach collection="ids" item="item" open="(" close=")" separator="," >
@@ -40,14 +41,25 @@
 
 	<select id="findAll" parameterType="java.util.HashMap" resultMap="XxlJobRegistry">
 		SELECT <include refid="Base_Column_List" />
-		FROM xxl_job_registry AS t
+		FROM xxl_job_registry t
 		WHERE t.update_time <![CDATA[ > ]]>
 		<choose>
 			<when test="_databaseId == 'pgsql'">CAST(#{nowTime} AS timestamp) - CAST(#{timeout} AS integer) * INTERVAL '1 second'</when>
 			<when test="_databaseId == 'sqlserver'">DATEADD(second, -#{timeout}, CAST(#{nowTime} AS datetime2))</when>
+			<when test="_databaseId == 'oracle'">CAST(#{nowTime} AS TIMESTAMP) - NUMTODSINTERVAL(#{timeout}, 'SECOND')</when>
 			<otherwise>DATE_ADD(#{nowTime}, INTERVAL -#{timeout} SECOND)</otherwise>
 		</choose>
 	</select>
+
+	<insert id="registrySaveOrUpdate" databaseId="oracle">
+		MERGE INTO xxl_job_registry target
+		USING (SELECT #{registryGroup} registry_group, #{registryKey} registry_key,
+			#{registryValue} registry_value, #{updateTime,jdbcType=TIMESTAMP} update_time FROM dual) source
+			ON (target.registry_group = source.registry_group AND target.registry_key = source.registry_key AND target.registry_value = source.registry_value)
+			WHEN MATCHED THEN UPDATE SET update_time = source.update_time
+			WHEN NOT MATCHED THEN INSERT (registry_group, registry_key, registry_value, update_time)
+				VALUES (source.registry_group, source.registry_key, source.registry_value, source.update_time)
+	</insert>
 
 	<insert id="registrySaveOrUpdate" databaseId="sqlserver">
 		MERGE INTO xxl_job_registry WITH (HOLDLOCK) AS target

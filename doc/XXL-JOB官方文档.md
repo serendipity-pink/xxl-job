@@ -862,7 +862,7 @@ XXL-JOB是一个分布式任务调度平台，其核心设计目标是开发迅�
 ### 1.6 环境
 - Maven：3+
 - Jdk：17+ (说明：版本3.x及以上要求Jdk17+；版本2.x及以下支持Jdk1.8)
-- MySQL 8.0+、PostgreSQL 16+ 或 SQL Server 2022+
+- MySQL 8.0+、PostgreSQL 16+、SQL Server 2022+ 或 Oracle 19c+
 
 
 ## 二、快速入门
@@ -876,15 +876,18 @@ XXL-JOB是一个分布式任务调度平台，其核心设计目标是开发迅�
 /xxl-job/doc/db/mysql_tables_xxl_job.sql
 /xxl-job/doc/db/sqlserver_tables_xxl_job.sql
 /xxl-job/doc/db/pgsql_tables_xxl_job.sql
+/xxl-job/doc/db/oracle_tables_xxl_job.sql
 ```
 
 调度中心支持集群部署，集群情况下各节点务必连接同一个db实例;
 
-MySQL 请执行 `doc/db/mysql_tables_xxl_job.sql`。PostgreSQL 请先创建目标数据库（例如 `xxl_job`），再连接该库执行 `doc/db/pgsql_tables_xxl_job.sql`。SQL Server 请先创建目标数据库，再连接该库执行 `doc/db/sqlserver_tables_xxl_job.sql`。
+MySQL 请执行 `doc/db/mysql_tables_xxl_job.sql`。PostgreSQL 请先创建目标数据库（例如 `xxl_job`），再连接该库执行 `doc/db/pgsql_tables_xxl_job.sql`。SQL Server 和 Oracle 请先创建目标数据库/用户，再连接到目标库执行对应的 `sqlserver_tables_xxl_job.sql` 或 `oracle_tables_xxl_job.sql`。
 
 调度中心默认使用 MySQL。切换到 PostgreSQL 时，将 `spring.datasource.url` 设置为 `jdbc:postgresql://127.0.0.1:5432/xxl_job`，并配置对应的用户名和密码。应用会自动选择 JDBC 驱动和 SQL 方言，无需启用额外的 Spring Profile。若旧配置显式指定了 `spring.datasource.driver-class-name`，请删除该项。
 
 切换到 SQL Server 时，将 `spring.datasource.url` 设置为 `jdbc:sqlserver://127.0.0.1:1433;databaseName=xxl_job;encrypt=true;trustServerCertificate=true`，并配置对应的用户名和密码。
+
+切换到 Oracle 时，将 `spring.datasource.url` 设置为 `jdbc:oracle:thin:@//127.0.0.1:1521/ORCLPDB1`，并配置对应的用户名和密码。
 
 如果数据库采用主从部署，调度中心集群节点务必连接可写主库。
 
