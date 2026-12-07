@@ -38,6 +38,11 @@ public class Const {
      */
     public static final long ELEGANT_SHUTDOWN_WAITING_SECONDS = 5;
 
+    // ---------------------- db ----------------------
+
+    /**
+     * Oracle IN list is limited to 1000 entries
+     */
     public static final int DB_BATCH_SIZE = 1000;
 
 }
