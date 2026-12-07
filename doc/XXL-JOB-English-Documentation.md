@@ -846,6 +846,8 @@ To switch to SQL Server, set `spring.datasource.url` to `jdbc:sqlserver://127.0.
 
 To switch to Oracle, set `spring.datasource.url` to `jdbc:oracle:thin:@//127.0.0.1:1521/ORCLPDB1` and configure the corresponding username and password.
 
+For MongoDB, use a replica set and run `doc/db/mongodb_collections_xxl_job.js` against the target database with mongosh. Set `SPRING_PROFILES_ACTIVE=mongodb` and `XXL_JOB_MONGODB_URI=mongodb://127.0.0.1:27017/xxl_job?replicaSet=rs0`. The scheduler lock and batch schedule updates share a MongoDB transaction.
+
 In a primary-replica deployment, all admin nodes in the cluster must connect to the writable primary database.
 
 ### 2.2 Compile

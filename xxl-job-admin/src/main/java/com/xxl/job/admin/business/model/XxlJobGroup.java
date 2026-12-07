@@ -1,5 +1,7 @@
 package com.xxl.job.admin.business.model;
 
+import org.springframework.data.mongodb.core.mapping.Document;
+
 import com.xxl.tool.core.StringTool;
 
 import java.util.ArrayList;
@@ -10,6 +12,7 @@ import java.util.List;
 /**
  * Created by xuxueli on 16/9/30.
  */
+@Document("xxl_job_group")
 public class XxlJobGroup {
 
     private int id;

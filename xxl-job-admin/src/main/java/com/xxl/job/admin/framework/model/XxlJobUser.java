@@ -1,10 +1,13 @@
 package com.xxl.job.admin.framework.model;
 
+import org.springframework.data.mongodb.core.mapping.Document;
+
 /**
  * xxl job user
  *
  * @author xuxueli 2019-05-04 16:43:12
  */
+@Document("xxl_job_user")
 public class XxlJobUser {
 	
 	private int id;

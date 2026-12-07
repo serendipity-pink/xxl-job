@@ -1,7 +1,10 @@
 package com.xxl.job.admin.business.model;
 
+import org.springframework.data.mongodb.core.mapping.Document;
+
 import java.util.Date;
 
+@Document("xxl_job_log_report")
 public class XxlJobLogReport {
 
     private int id;

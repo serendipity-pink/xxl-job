@@ -1,10 +1,13 @@
 package com.xxl.job.admin.business.model;
 
+import org.springframework.data.mongodb.core.mapping.Document;
+
 import java.util.Date;
 
 /**
  * Created by xuxueli on 16/9/30.
  */
+@Document("xxl_job_registry")
 public class XxlJobRegistry {
 
     private long id;

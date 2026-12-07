@@ -889,6 +889,8 @@ MySQL 请执行 `doc/db/mysql_tables_xxl_job.sql`。PostgreSQL 请先创建目�
 
 切换到 Oracle 时，将 `spring.datasource.url` 设置为 `jdbc:oracle:thin:@//127.0.0.1:1521/ORCLPDB1`，并配置对应的用户名和密码。
 
+MongoDB 请使用副本集，在目标数据库中用 mongosh 执行 `doc/db/mongodb_collections_xxl_job.js` 中的初始化命令，然后设置 `SPRING_PROFILES_ACTIVE=mongodb` 和 `XXL_JOB_MONGODB_URI=mongodb://127.0.0.1:27017/xxl_job?replicaSet=rs0`。调度锁和批量调度更新使用同一 MongoDB 事务。
+
 如果数据库采用主从部署，调度中心集群节点务必连接可写主库。
 
 ### 2.2 编译源码

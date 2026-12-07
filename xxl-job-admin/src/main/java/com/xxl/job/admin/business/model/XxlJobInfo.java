@@ -1,5 +1,7 @@
 package com.xxl.job.admin.business.model;
 
+import org.springframework.data.mongodb.core.mapping.Document;
+
 import java.util.Date;
 
 /**
@@ -7,6 +9,7 @@ import java.util.Date;
  *
  * @author xuxueli  2016-1-12 18:25:49
  */
+@Document("xxl_job_info")
 public class XxlJobInfo {
 	
 	private int id;				// 主键ID
