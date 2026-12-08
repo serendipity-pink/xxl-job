@@ -23,20 +23,20 @@
 
 	<select id="findAll" resultMap="XxlJobGroup">
 		SELECT <include refid="Base_Column_List" />
-		FROM xxl_job_group AS t
+		FROM xxl_job_group t
 		ORDER BY t.app_name, t.title, t.id ASC
 	</select>
 
 	<select id="findByAddressType" parameterType="java.lang.Integer" resultMap="XxlJobGroup">
 		SELECT <include refid="Base_Column_List" />
-		FROM xxl_job_group AS t
+		FROM xxl_job_group t
 		WHERE t.address_type = #{addressType}
 		ORDER BY t.app_name, t.title, t.id ASC
 	</select>
 
 	<insert id="save" parameterType="com.xxl.job.admin.core.model.XxlJobGroup" useGeneratedKeys="true" keyProperty="id" keyColumn="id" >
 		INSERT INTO xxl_job_group ( app_name, title, address_type, address_list, update_time)
-		values ( #{appname}, #{title}, #{addressType}, #{addressList}, #{updateTime} );
+		values ( #{appname}, #{title}, #{addressType}, #{addressList}, #{updateTime,jdbcType=TIMESTAMP} )
 	</insert>
 
 	<update id="update" parameterType="com.xxl.job.admin.core.model.XxlJobGroup" >
@@ -45,7 +45,7 @@
 			title = #{title},
 			address_type = #{addressType},
 			address_list = #{addressList},
-			update_time = #{updateTime}
+			update_time = #{updateTime,jdbcType=TIMESTAMP}
 		WHERE id = #{id}
 	</update>
 
@@ -56,13 +56,13 @@
 
 	<select id="load" parameterType="java.lang.Integer" resultMap="XxlJobGroup">
 		SELECT <include refid="Base_Column_List" />
-		FROM xxl_job_group AS t
+		FROM xxl_job_group t
 		WHERE t.id = #{id}
 	</select>
 
 	<select id="pageList" parameterType="java.util.HashMap" resultMap="XxlJobGroup">
 		SELECT <include refid="Base_Column_List" />
-		FROM xxl_job_group AS t
+		FROM xxl_job_group t
 		<trim prefix="WHERE" prefixOverrides="AND | OR" >
 			<if test="appname != null and appname != ''">
 				AND t.app_name like CONCAT(CONCAT('%', #{appname}), '%')
@@ -72,12 +72,17 @@
 			</if>
 		</trim>
 		ORDER BY t.app_name, t.title, t.id ASC
-		LIMIT #{pagesize} OFFSET #{offset}
+		<choose>
+			<when test="_databaseId == 'sqlserver' or _databaseId == 'oracle'">
+				OFFSET #{offset} ROWS FETCH NEXT #{pagesize} ROWS ONLY
+			</when>
+			<otherwise>LIMIT #{pagesize} OFFSET #{offset}</otherwise>
+		</choose>
 	</select>
 
 	<select id="pageListCount" parameterType="java.util.HashMap" resultType="int">
 		SELECT count(1)
-		FROM xxl_job_group AS t
+		FROM xxl_job_group t
 		<trim prefix="WHERE" prefixOverrides="AND | OR" >
 			<if test="appname != null and appname != ''">
 				AND t.app_name like CONCAT(CONCAT('%', #{appname}), '%')

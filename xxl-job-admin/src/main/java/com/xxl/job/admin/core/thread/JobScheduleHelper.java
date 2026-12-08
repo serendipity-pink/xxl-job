@@ -69,7 +69,11 @@ public class JobScheduleHelper {
                         connAutoCommit = conn.getAutoCommit();
                         conn.setAutoCommit(false);
 
-                        preparedStatement = conn.prepareStatement(  "select * from xxl_job_lock where lock_name = 'schedule_lock' for update" );
+                        String lockSql = "select * from xxl_job_lock where lock_name = 'schedule_lock' for update";
+                        if (conn.getMetaData().getDatabaseProductName().toLowerCase().contains("sql server")) {
+                            lockSql = "select lock_name from xxl_job_lock with (updlock, holdlock) where lock_name = 'schedule_lock'";
+                        }
+                        preparedStatement = conn.prepareStatement(lockSql);
                         preparedStatement.execute();
 
                         // tx start
