@@ -1,13 +1,16 @@
 package com.xxl.job.admin.core.model;
 
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
 import java.util.Date;
 
 /**
  * xxl-job log, used to track trigger process
  * @author xuxueli  2015-12-19 23:19:09
  */
+@Document(collection = "xxl_job_log")
 public class XxlJobLog {
-	
+	@Id
 	private long id;
 	
 	// job info

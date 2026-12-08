@@ -61,5 +61,12 @@ public interface XxlJobInfoDao {
 	 */
 	public int scheduleUpdate(XxlJobInfo xxlJobInfo);
 
+	/**
+	 * Persist the next schedule before publishing triggers. SQL callers already hold the scheduler lock.
+	 */
+	default boolean claimSchedule(XxlJobInfo job, long expectedNextTime) {
+		return scheduleUpdate(job) > 0;
+	}
+
 
 }

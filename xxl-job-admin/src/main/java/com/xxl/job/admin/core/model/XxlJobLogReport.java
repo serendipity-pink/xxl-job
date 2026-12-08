@@ -1,9 +1,12 @@
 package com.xxl.job.admin.core.model;
 
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
 import java.util.Date;
 
+@Document(collection = "xxl_job_log_report")
 public class XxlJobLogReport {
-
+    @Id
     private int id;
 
     private Date triggerDay;

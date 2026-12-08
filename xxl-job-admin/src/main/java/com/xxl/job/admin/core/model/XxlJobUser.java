@@ -1,12 +1,15 @@
 package com.xxl.job.admin.core.model;
 
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.util.StringUtils;
 
 /**
  * @author xuxueli 2019-05-04 16:43:12
  */
+@Document(collection = "xxl_job_user")
 public class XxlJobUser {
-	
+	@Id
 	private int id;
 	private String username;		// 账号
 	private String password;		// 密码

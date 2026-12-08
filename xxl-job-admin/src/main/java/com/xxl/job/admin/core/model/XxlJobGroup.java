@@ -1,5 +1,7 @@
 package com.xxl.job.admin.core.model;
 
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
@@ -8,8 +10,9 @@ import java.util.List;
 /**
  * Created by xuxueli on 16/9/30.
  */
+@Document(collection = "xxl_job_group")
 public class XxlJobGroup {
-
+    @Id
     private int id;
     private String appname;
     private String title;

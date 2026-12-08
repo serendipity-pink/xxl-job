@@ -6,14 +6,17 @@ import com.xxl.job.admin.core.model.XxlJobInfo;
 import com.xxl.job.admin.core.scheduler.MisfireStrategyEnum;
 import com.xxl.job.admin.core.scheduler.ScheduleTypeEnum;
 import com.xxl.job.admin.core.trigger.TriggerTypeEnum;
+import com.xxl.job.admin.dao.XxlJobInfoDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import javax.sql.DataSource;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 
 /**
  * @author xuxueli 2019-05-21
@@ -65,25 +68,32 @@ public class JobScheduleHelper {
                     boolean preReadSuc = true;
                     try {
 
-                        conn = XxlJobAdminConfig.getAdminConfig().getDataSource().getConnection();
-                        connAutoCommit = conn.getAutoCommit();
-                        conn.setAutoCommit(false);
+                        DataSource dataSource = XxlJobAdminConfig.getAdminConfig().getDataSource();
+                        if (dataSource != null) {
+                            conn = dataSource.getConnection();
+                            connAutoCommit = conn.getAutoCommit();
+                            conn.setAutoCommit(false);
 
-                        String lockSql = "select * from xxl_job_lock where lock_name = 'schedule_lock' for update";
-                        if (conn.getMetaData().getDatabaseProductName().toLowerCase().contains("sql server")) {
-                            lockSql = "select lock_name from xxl_job_lock with (updlock, holdlock) where lock_name = 'schedule_lock'";
+                            String lockSql = "select * from xxl_job_lock where lock_name = 'schedule_lock' for update";
+                            if (conn.getMetaData().getDatabaseProductName().toLowerCase().contains("sql server")) {
+                                lockSql = "select lock_name from xxl_job_lock with (updlock, holdlock) where lock_name = 'schedule_lock'";
+                            }
+                            preparedStatement = conn.prepareStatement(lockSql);
+                            preparedStatement.execute();
                         }
-                        preparedStatement = conn.prepareStatement(lockSql);
-                        preparedStatement.execute();
 
                         // tx start
 
                         // 1、pre read
                         long nowTime = System.currentTimeMillis();
-                        List<XxlJobInfo> scheduleList = XxlJobAdminConfig.getAdminConfig().getXxlJobInfoDao().scheduleJobQuery(nowTime + PRE_READ_MS, preReadCount);
+                        XxlJobInfoDao jobDao = XxlJobAdminConfig.getAdminConfig().getXxlJobInfoDao();
+                        List<XxlJobInfo> scheduleList = jobDao.scheduleJobQuery(nowTime + PRE_READ_MS, preReadCount);
                         if (scheduleList!=null && scheduleList.size()>0) {
                             // 2、push time-ring
                             for (XxlJobInfo jobInfo: scheduleList) {
+                                long expectedNextTime = jobInfo.getTriggerNextTime();
+                                List<Runnable> pending = new ArrayList<>(2);
+                                Consumer<Runnable> publish = dataSource == null ? pending::add : Runnable::run;
 
                                 // time-ring jump
                                 if (nowTime > jobInfo.getTriggerNextTime() + PRE_READ_MS) {
@@ -94,7 +104,7 @@ public class JobScheduleHelper {
                                     MisfireStrategyEnum misfireStrategyEnum = MisfireStrategyEnum.match(jobInfo.getMisfireStrategy(), MisfireStrategyEnum.DO_NOTHING);
                                     if (MisfireStrategyEnum.FIRE_ONCE_NOW == misfireStrategyEnum) {
                                         // FIRE_ONCE_NOW 》 trigger
-                                        JobTriggerPoolHelper.trigger(jobInfo.getId(), TriggerTypeEnum.MISFIRE, -1, null, null, null);
+                                        publish.accept(() -> JobTriggerPoolHelper.trigger(jobInfo.getId(), TriggerTypeEnum.MISFIRE, -1, null, null, null));
                                         logger.debug(">>>>>>>>>>> xxl-job, schedule push trigger : jobId = " + jobInfo.getId() );
                                     }
 
@@ -105,7 +115,7 @@ public class JobScheduleHelper {
                                     // 2.2、trigger-expire < 5s：direct-trigger && make next-trigger-time
 
                                     // 1、trigger
-                                    JobTriggerPoolHelper.trigger(jobInfo.getId(), TriggerTypeEnum.CRON, -1, null, null, null);
+                                    publish.accept(() -> JobTriggerPoolHelper.trigger(jobInfo.getId(), TriggerTypeEnum.CRON, -1, null, null, null));
                                     logger.debug(">>>>>>>>>>> xxl-job, schedule push trigger : jobId = " + jobInfo.getId() );
 
                                     // 2、fresh next
@@ -118,7 +128,7 @@ public class JobScheduleHelper {
                                         int ringSecond = (int)((jobInfo.getTriggerNextTime()/1000)%60);
 
                                         // 2、push time ring
-                                        pushTimeRing(ringSecond, jobInfo.getId());
+                                        publish.accept(() -> pushTimeRing(ringSecond, jobInfo.getId()));
 
                                         // 3、fresh next
                                         refreshNextValidTime(jobInfo, new Date(jobInfo.getTriggerNextTime()));
@@ -132,18 +142,23 @@ public class JobScheduleHelper {
                                     int ringSecond = (int)((jobInfo.getTriggerNextTime()/1000)%60);
 
                                     // 2、push time ring
-                                    pushTimeRing(ringSecond, jobInfo.getId());
+                                    publish.accept(() -> pushTimeRing(ringSecond, jobInfo.getId()));
 
                                     // 3、fresh next
                                     refreshNextValidTime(jobInfo, new Date(jobInfo.getTriggerNextTime()));
 
                                 }
 
+                                if (dataSource == null && jobDao.claimSchedule(jobInfo, expectedNextTime)) {
+                                    pending.forEach(Runnable::run);
+                                }
                             }
 
                             // 3、update trigger info
-                            for (XxlJobInfo jobInfo: scheduleList) {
-                                XxlJobAdminConfig.getAdminConfig().getXxlJobInfoDao().scheduleUpdate(jobInfo);
+                            if (dataSource != null) {
+                                for (XxlJobInfo jobInfo: scheduleList) {
+                                    jobDao.scheduleUpdate(jobInfo);
+                                }
                             }
 
                         } else {

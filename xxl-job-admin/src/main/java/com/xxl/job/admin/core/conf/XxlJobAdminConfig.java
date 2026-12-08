@@ -6,6 +6,7 @@ import com.xxl.job.admin.dao.*;
 import org.springframework.beans.factory.DisposableBean;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Component;
 
@@ -84,7 +85,7 @@ public class XxlJobAdminConfig implements InitializingBean, DisposableBean {
     private XxlJobLogReportDao xxlJobLogReportDao;
     @Resource
     private JavaMailSender mailSender;
-    @Resource
+    @Autowired(required = false)
     private DataSource dataSource;
     @Resource
     private JobAlarmer jobAlarmer;

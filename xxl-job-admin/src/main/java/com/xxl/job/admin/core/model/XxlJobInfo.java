@@ -1,5 +1,7 @@
 package com.xxl.job.admin.core.model;
 
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
 import java.util.Date;
 
 /**
@@ -7,8 +9,9 @@ import java.util.Date;
  *
  * @author xuxueli  2016-1-12 18:25:49
  */
+@Document(collection = "xxl_job_info")
 public class XxlJobInfo {
-	
+	@Id
 	private int id;				// 主键ID
 	
 	private int jobGroup;		// 执行器主键ID
