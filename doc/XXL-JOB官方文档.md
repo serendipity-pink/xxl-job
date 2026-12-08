@@ -821,7 +821,7 @@ XXL-JOB是一个分布式任务调度平台，其核心设计目标是开发迅�
 ### 1.6 环境
 - Maven3+
 - Jdk1.8+
-- MySQL 8.0+ 或 PostgreSQL（已验证 PostgreSQL 16）
+- MySQL 8.0+、PostgreSQL 16+、SQL Server 2016+、Oracle 12c+、MongoDB 7+
 
 
 ## 二、快速入门
@@ -839,6 +839,24 @@ XXL-JOB是一个分布式任务调度平台，其核心设计目标是开发迅�
 MySQL 请执行 `doc/db/mysql_tables_xxl_job.sql`。PostgreSQL 请先创建目标数据库（例如 `xxl_job`），再连接该库执行 `doc/db/pgsql_tables_xxjob.sql`。
 
 调度中心默认使用 MySQL。切换到 PostgreSQL 时，将 `spring.datasource.url` 设置为 `jdbc:postgresql://127.0.0.1:5432/xxl_job`，并配置对应的用户名和密码。应用会自动选择 JDBC 驱动和 SQL 方言，无需启用额外的 Spring Profile。若旧配置显式指定了 `spring.datasource.driver-class-name`，请删除该项。
+
+| 数据库 | 初始化脚本 | JDBC URL 示例 |
+| --- | --- | --- |
+| MySQL | `doc/db/mysql_tables_xxl_job.sql` | `jdbc:mysql://db.example.com:3306/xxl_job` |
+| PostgreSQL | `doc/db/pgsql_tables_xxjob.sql` | `jdbc:postgresql://db.example.com:5432/xxl_job` |
+| Oracle | `doc/db/oracle_tables_xxl_job.sql` | `jdbc:oracle:thin:@//db.example.com:1521/ORCLPDB1` |
+| SQL Server | `doc/db/sqlserver_tables_xxl_job.sql` | `jdbc:sqlserver://db.example.com:1433;databaseName=xxl_job;encrypt=true` |
+
+SQL Server 请先创建并连接目标数据库。Oracle 请使用应用所属的 schema 执行脚本。PostgreSQL 请先创建目标数据库，再在该数据库中执行初始化脚本。MySQL、PostgreSQL、SQL Server 和 Oracle 均配置 `spring.datasource.url`、`spring.datasource.username` 和 `spring.datasource.password`。
+
+MongoDB 使用 `mongodb` Spring Profile。首次部署时执行初始化脚本，创建索引和默认管理员账号 `admin / 123456`。登录后修改默认密码。连接启用认证的实例时，请将 URI 换成包含认证信息的实际连接地址。
+
+```shell
+mongosh "mongodb://127.0.0.1:27017/xxl_job" --file doc/db/mongodb_collections_xxl_job.js
+java -jar xxl-job-admin-2.5.0.jar --spring.profiles.active=mongodb --spring.data.mongodb.uri=mongodb://127.0.0.1:27017/xxl_job
+```
+
+使用多个调度中心实例时，所有实例需连接同一 MongoDB 数据库。调度器原子更新任务的下次触发时间，只有更新成功的实例会提交这一轮触发。同现有预读调度机制一样，实例在更新后、触发前退出时，该次触发可能丢失。
 
 如果数据库采用主从部署，调度中心集群节点务必连接可写主库。
 
